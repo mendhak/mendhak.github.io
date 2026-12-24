@@ -80,7 +80,7 @@ Wait a few minutes, and let the Pi connect over WiFi.  You should be able to SSH
 
 ### Configure the application
 
-[The Github Repo](https://github.com/mendhak/waveshare-epaper-display) covers all configuration instructions. This includes:
+[The step by step site](https://code.mendhak.com/waveshare-epaper-display/) covers all configuration instructions. This includes:
 
 * Installing the code and dependencies 
 * Choosing a weather provider (OpenWeatherMap, Met Office, AccuWeather, Met.no, Weather.gov, Climacell)
@@ -88,7 +88,7 @@ Wait a few minutes, and let the Pi connect over WiFi.  You should be able to SSH
 * Choosing a calendar provider (Google Calendar and Outlook)
 * Choosing a layout
 
-{% button "Instructions on Github", "https://github.com/mendhak/waveshare-epaper-display#readme" %}
+{% button "Step by step instructions", "https://code.mendhak.com/waveshare-epaper-display/" %}
 
 ## Run it
 

@@ -1,5 +1,5 @@
 ---
-title: Converting latitude and longitude to OpenStreetMap tiles
+title: Turning latitude and longitude to OpenStreetMap tiles
 description: How to convert latitude and longitude coordinates to OpenStreetMap tile numbers
 tags:
   - openstreetmap

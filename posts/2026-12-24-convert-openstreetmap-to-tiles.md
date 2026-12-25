@@ -4,6 +4,9 @@ description: How to convert latitude and longitude coordinates to OpenStreetMap 
 tags:
   - openstreetmap
 
+opengraph:
+  image: /assets/images/converting-openstreetmap-lat-long/002.png
+
 ---
 
 I recently wanted to create a new feature for my Waveshare E Ink project, involving a map that displayed all nearby flights.

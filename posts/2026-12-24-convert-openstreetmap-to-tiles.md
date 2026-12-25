@@ -106,7 +106,7 @@ import math
 x_proj = -0.128056
 y_proj = math.asinh(math.tan(math.radians(51.508056)))  # 1.0522915708620706
 ```
-That `y_proj` formula is the curve that north-south distances follow at different latitudes on a Mercator projection.
+That `y_proj` formula is the curve that north-south stretching follow at different latitudes on a Mercator projection, and if you're interested [the mathematics section here](https://en.wikipedia.org/wiki/Mercator_projection#Mathematics) goes into a lot of detail about its derivation.
 
 {% notice "info" %}
 To find the `±85.0511°` cutoff mentioned earlier, where the vertical range hits `±π` and forms a square, run the formula in reverse:

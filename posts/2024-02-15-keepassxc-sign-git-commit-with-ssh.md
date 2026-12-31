@@ -55,7 +55,9 @@ Then tell git to use ssh for signing, instead of gpg which it would normally use
 git config --global gpg.format ssh
 ```
 
-Finally tell git to grab the first key from the ssh agent. Git [expects](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgsshdefaultKeyCommand) the output to be prefixed with `key::`. 
+### If you only have a single key in KeePassXC
+
+Tell git to grab the first key from the ssh agent. Git [expects](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgsshdefaultKeyCommand) the output to be prefixed with `key::`. 
 
 ```bash
 git config --global --unset user.signingkey
@@ -63,7 +65,7 @@ git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | h
 ```
 
 
-### If you have multiple keys
+### Pass a key by its label
 
 The above will work well if the *first* key being served by KeePassXC is the one you want to use. 
 
@@ -73,13 +75,17 @@ You can see for yourself by running:
 ssh-add -L
 ```
 
-If the key you want isn't first, you can pick it by its label, for example, this picks the key labeled "my_work_key": 
+But this isn't always reliable, in case your order of keys changes. 
+
+You can instead pick a key by its label (the bit at the end). This picks the key labeled "my_work_key": 
 
 ```bash
 git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | grep my_work_key | head -n 1)"'
 ```
 
-Alternatively, you can skip the agent entirely and pass the key directly to git:
+### Pass the public key directly
+
+Alternatively, you can skip the ssh-add command entirely and pass the public key directly:
 
 ```bash
 git config --global --unset gpg.ssh.defaultKeyCommand

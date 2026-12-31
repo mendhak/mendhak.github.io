@@ -55,18 +55,13 @@ Then tell git to use ssh for signing, instead of gpg which it would normally use
 git config --global gpg.format ssh
 ```
 
-Finally tell git to grab the first key from the ssh agent. 
+Finally tell git to grab the first key from the ssh agent. Git [expects](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgsshdefaultKeyCommand) the output to be prefixed with `key::`. 
 
 ```bash
 git config --global --unset user.signingkey
-git config --global gpg.ssh.defaultKeyCommand "ssh-add -L"
+git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | head -n 1)"'
 ```
 
-{% notice "info" %}
-
-If you are using ECDSA keys, you'll need to use `defaultKeyCommand = sh -c 'echo key::$(ssh-add -L | head -n 1)'` instead of the simpler command above. Without the `key::` prefix, git only accepts lines starting with `ssh-`, which is fine for ED25519 and RSA keys, but not for `ecdsa-sha2-nistp256` or other ECDSA keys.
-
-{% endnotice %}
 
 ### If you have multiple keys
 
@@ -78,14 +73,20 @@ You can see for yourself by running:
 ssh-add -L
 ```
 
-If the key you want to use isn't the first in that list, you'll have to copy the public key, and pass it to git as shown here:
+If the key you want isn't first, you can pick it by its label, for example, this picks the key labeled "my work key": 
+
+```bash
+git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | grep \"my work key\" | head -n 1)"'
+```
+
+Alternatively, you can skip the agent entirely and pass the key directly to git:
 
 ```bash
 git config --global --unset gpg.ssh.defaultKeyCommand
 git config --global user.signingkey "key::ssh-ed25519 AAAAC3NzaC1xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-The format is the `key::` prefix, followed by the key format (such as ssh-ed25519), and then the key itself. I've noticed that it works whether or not you include the label at the end of the key. 
+The `user.signingkey` value is the `key::` prefix, followed by the key type (such as ssh-ed25519 or ecdsa-sha2-nistp384), and then the key itself. I've noticed that it works whether or not you include the label at the end of the key. 
 
 ## Sign a commit
 
@@ -150,7 +151,7 @@ Although this post is about KeePassXC, it should also work the same with other S
 
 For your reference, this is what my `~/.gitconfig` looks like after setting this up. 
 
-This is a version where the first key from KeePassXC is used, nice and simple. 
+This is a version where the only key from my KeePassXC is used, nice and simple. 
 
 ```
 [user]
@@ -162,7 +163,7 @@ This is a version where the first key from KeePassXC is used, nice and simple.
         format = ssh
 [gpg "ssh"]
         allowedSignersFile = /home/mendhak/.ssh/allowed_signers
-        defaultKeyCommand = ssh-add -L
+        defaultKeyCommand = sh -c 'echo key::$(ssh-add -L)'
 ```
 
 This is a version where I've specified the key directly.
@@ -178,19 +179,4 @@ This is a version where I've specified the key directly.
         format = ssh
 [gpg "ssh"]
         allowedSignersFile = /home/mendhak/.ssh/allowed_signers
-```
-
-And this is a version where I'm using ECDSA P-384 keys in KeePassXC
-
-```
-[user]
-        name = mendhak
-        email = mendhak@users.noreply.github.com
-[commit]
-        gpgsign = true
-[gpg]
-        format = ssh
-[gpg "ssh"]
-        allowedSignersFile = /home/mendhak/.ssh/allowed_signers
-        defaultKeyCommand = sh -c 'echo key::$(ssh-add -L | head -n 1)'
 ```

@@ -172,7 +172,23 @@ This is a version where the only key from my KeePassXC is used, nice and simple.
         defaultKeyCommand = sh -c 'echo key::$(ssh-add -L)'
 ```
 
-This is a version where I've specified the key directly.
+This is a version where I've specified the key by its label, I prefer this one: 
+
+```
+[user]
+    name = mendhak
+    email = mendhak@users.noreply.github.com
+[commit]
+    gpgsign = true
+[gpg]
+    format = ssh
+[gpg "ssh"]
+    defaultKeyCommand = sh -c 'echo key::$(ssh-add -L | grep my_github_p384_key | head -n 1)'
+    allowedSignersFile = /home/mendhak/.ssh/allowed_signers
+```
+
+
+This is a version where I've specified the public key directly. 
 
 ```
 [user]

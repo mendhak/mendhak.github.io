@@ -12,6 +12,9 @@ tags:
   
 opengraph:
   image: /assets/images/keepassxc-sign-git-commit-with-ssh/003.png
+
+last_modified_at: 2026-12-31
+
 ---
 
 Git 2.34 introduced a new feature: the ability to sign commits [using an SSH key](https://github.blog/2021-11-15-highlights-from-git-2-34/#tidbits) instead of just a PGP key. This means you can now manage your SSH key with KeePassXC for both git operations and commit signing. 
@@ -59,6 +62,12 @@ git config --global --unset user.signingkey
 git config --global gpg.ssh.defaultKeyCommand "ssh-add -L"
 ```
 
+{% notice "info" %}
+
+If you are using ECDSA keys, you'll need to use `defaultKeyCommand = sh -c 'echo key::$(ssh-add -L | head -n 1)'` instead of the simpler command above. Without the `key::` prefix, git only accepts lines starting with `ssh-`, which is fine for ED25519 and RSA keys, but not for `ecdsa-sha2-nistp256` or other ECDSA keys.
+
+{% endnotice %}
+
 ### If you have multiple keys
 
 The above will work well if the *first* key being served by KeePassXC is the one you want to use. 
@@ -76,7 +85,7 @@ git config --global --unset gpg.ssh.defaultKeyCommand
 git config --global user.signingkey "key::ssh-ed25519 AAAAC3NzaC1xxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 ```
 
-The format is the `key::` prefix, followed by the key format (ssh-ed25519), and then the key itself. I've noticed that it works whether or not you include the label at the end of the key. 
+The format is the `key::` prefix, followed by the key format (such as ssh-ed25519), and then the key itself. I've noticed that it works whether or not you include the label at the end of the key. 
 
 ## Sign a commit
 
@@ -113,7 +122,7 @@ If you do a `git log --show-signature`, you should see "No signature" listed aga
 Add your email address followed by the public key to an allowed_signers file. 
 
 ```bash
-echo "youremail@example.com $(ssh-add -L)" >> ~/.ssh/allowed_signers
+echo "youremail@example.com $(ssh-add -L | head -n 1)" >> ~/.ssh/allowed_signers
 ```
 
 As before, if you have multiple keys, specify the one you want to use directly. 
@@ -171,3 +180,17 @@ This is a version where I've specified the key directly.
         allowedSignersFile = /home/mendhak/.ssh/allowed_signers
 ```
 
+And this is a version where I'm using ECDSA P-384 keys in KeePassXC
+
+```
+[user]
+        name = mendhak
+        email = mendhak@users.noreply.github.com
+[commit]
+        gpgsign = true
+[gpg]
+        format = ssh
+[gpg "ssh"]
+        allowedSignersFile = /home/mendhak/.ssh/allowed_signers
+        defaultKeyCommand = sh -c 'echo key::$(ssh-add -L | head -n 1)'
+```

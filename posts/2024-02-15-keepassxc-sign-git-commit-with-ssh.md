@@ -73,10 +73,10 @@ You can see for yourself by running:
 ssh-add -L
 ```
 
-If the key you want isn't first, you can pick it by its label, for example, this picks the key labeled "my work key": 
+If the key you want isn't first, you can pick it by its label, for example, this picks the key labeled "my_work_key": 
 
 ```bash
-git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | grep \"my work key\" | head -n 1)"'
+git config --global gpg.ssh.defaultKeyCommand 'sh -c "echo key::$(ssh-add -L | grep my_work_key | head -n 1)"'
 ```
 
 Alternatively, you can skip the agent entirely and pass the key directly to git:
